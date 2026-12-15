@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MenúAlToque by ChiquiApp</title>
+  <meta name="theme-color" content="#d97706">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MenúAlToque">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="/style.css">
+  <!-- Google Fonts: Inter y Fraunces para títulos gastronómicos -->
+  <link rel="stylesheet" href="/fonts.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Fraunces', serif;
+    }
+    /* Estilo suave para scrollbar en paneles */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    #lock{position:fixed;inset:0;background:#f5f5f4;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+    #lock[hidden]{display:none}
+    #lock .t{font-size:30px;font-weight:800;color:#047857}
+    #lock .s{font-size:18px;font-weight:700;color:#1c1917}
+    #lock input{width:100%;max-width:300px;font-size:26px;text-align:center;letter-spacing:2px;padding:10px;border-radius:12px;border:2px solid #d6d3d1;background:#fff;color:#1c1917;text-transform:uppercase}
+    #lock button{width:100%;max-width:300px;padding:12px;font-size:18px;font-weight:700;border:0;border-radius:12px;background:#d97706;color:#fff}
+    #lmsg{color:#b3261e;min-height:20px}
+    #lwa{color:#047857;font-weight:600}
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-800 min-h-screen flex flex-col">
+
+  <div id="lock"><div class="t">ChiquiApp</div><div class="s">MenúAlToque</div><div>Escribe tu código de acceso para activar la app</div><input id="lcode" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button id="lgo">Activar</button><div id="lmsg"></div><a id="lwa" hidden target="_blank">Pedir mi código por WhatsApp</a></div>
+
+  <!-- Barra superior -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- Icono SVG de campana/plato -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17h18"/>
+            <path d="M5 17a7 7 0 0 1 14 0"/>
+            <path d="M12 7v3"/>
+            <circle cx="12" cy="5.5" r="1.5"/>
+            <path d="M2 20h20"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-900 leading-tight">
+            Menú<span class="text-red-600">AlToque</span>
+          </h1>
+          <div class="text-[11px] font-bold text-emerald-700 leading-none mb-0.5">by ChiquiApp</div>
+          <p class="text-xs text-stone-500 hidden sm:block">Arma tu menú en 30 segundos y mándalo como imagen por WhatsApp</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnResetDemo" type="button" class="text-xs sm:text-sm px-3 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-100 active:scale-95 transition font-medium">
+          Restaurar ejemplos
+        </button>
+        <button id="inst" type="button" hidden class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-emerald-700 text-white font-bold active:scale-95">⬇ Instalar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificación flotante (reemplaza alert) -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+  <!-- Contenido principal en 2 columnas responsivas -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- COLUMNA IZQUIERDA: Controles rápidos (7 cols en desktop) -->
+    <section class="lg:col-span-7 space-y-5">
+
+      <!-- Navegación rápida por pasos / pestañas en móvil y desktop -->
+      <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-stone-200 grid grid-cols-3 gap-1.5">
+        <button type="button" data-tab="menu" class="tab-btn active-tab py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition bg-amber-500 text-white shadow-sm">
+          <span>1. Platos de Hoy</span>
+        </button>
+        <button type="button" data-tab="negocio" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition text-stone-600 hover:bg-stone-100">
+          <span>2. Mi Local y Precio</span>
+        </button>
+        <button type="button" data-tab="estilo" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition text-stone-600 hover:bg-stone-100">
+          <span>3. Diseño Tarjeta</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: SELECCIÓN DE PLATOS DEL DÍA -->
+      <div id="tab-menu" class="tab-panel space-y-4">
+        <!-- Barra de acciones rápidas de selección -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-stone-900">Marca lo que preparaste hoy</h2>
+            <p class="text-xs text-stone-500">Toca cada plato para incluirlo o quitarlo de la imagen.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="selectedCounter" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">
+              0 seleccionados
+            </span>
+            <button id="btnClearSelection" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              Limpiar todo
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario rápido para agregar nuevo plato al catálogo -->
+        <form id="addDishForm" class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">+ Agregar plato nuevo a tu lista</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <select id="newDishCategory" aria-label="Categoría del plato" class="sm:col-span-4 rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="entradas">🥗 Entradas</option>
+              <option value="segundos" selected>🍛 Segundos</option>
+              <option value="sopas">🍲 Sopas / Extras</option>
+              <option value="refrescos">🥤 Refrescos</option>
+            </select>
+            <input id="newDishName" type="text" placeholder="Ej. Tallarines rojos con pollo..." required class="sm:col-span-5 rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="submit" class="sm:col-span-3 rounded-xl bg-stone-900 hover:bg-stone-800 active:scale-95 text-white font-bold text-sm py-2.5 px-4 transition shadow-sm">
+              Guardar +
+            </button>
+          </div>
+        </form>
+
+        <!-- Contenedor dinámico de categorías y platos -->
+        <div id="categoriesContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- TAB 2: DATOS DEL NEGOCIO Y PRECIO -->
+      <div id="tab-negocio" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
+          <div>
+            <h2 class="font-bold text-base text-stone-900">Datos de tu Restaurante o Menú</h2>
+            <p class="text-xs text-stone-500">Se guardan automáticamente para que no tengas que volver a escribirlos.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="bizName" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Nombre del Restaurante / Negocio</label>
+              <input id="bizName" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. Sazón de Casa Doña Rosa" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="bizSlogan" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Eslogan o detalle corto</label>
+              <input id="bizSlogan" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. Comida casera recién hecha • Delivery rápido" />
+            </div>
+
+            <div>
+              <label for="bizPrice" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Precio del Menú (S/)</label>
+              <input id="bizPrice" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-base font-extrabold text-red-600 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. S/ 10.00" />
+            </div>
+
+            <div>
+              <label for="bizExtraNote" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Etiqueta de precio / oferta</label>
+              <input id="bizExtraNote" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. Entrada + Segundo + Refresco" />
+            </div>
+
+            <div>
+              <label for="bizPhone" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Teléfono / WhatsApp de Pedidos</label>
+              <input id="bizPhone" type="tel" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. 987 654 321" />
+            </div>
+
+            <div>
+              <label for="bizPayment" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Yape / Plin / Pago</label>
+              <input id="bizPayment" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. Aceptamos Yape y Plin" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="bizHours" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Horario o dirección</label>
+              <input id="bizHours" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Ej. Pedidos desde las 11:30 a.m. • Av. Los Álamos 240" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="customDateText" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Fecha en la tarjeta (automática o editable)</label>
+              <div class="flex gap-2">
+                <input id="customDateText" type="text" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <button id="btnTodayDate" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs shrink-0 transition">
+                  Hoy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PLANTILLA VISUAL -->
+      <div id="tab-estilo" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-4">
+          <div>
+            <h2 class="font-bold text-base text-stone-900">Elige el diseño de la tarjeta</h2>
+            <p class="text-xs text-stone-500">Cambia el estilo visual con un toque según tu gusto.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="themeSelector">
+            <!-- Criollo Cálido -->
+            <button type="button" data-theme="criollo" class="theme-card text-left p-4 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-full bg-gradient-to-br from-red-600 to-amber-500 shadow-inner"></span>
+                <span class="text-xs font-bold text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-full">Activo</span>
+              </div>
+              <div class="font-bold text-sm text-stone-900">Criollo Cálido</div>
+              <p class="text-xs text-stone-600">Tonos crema, rojo ají y dorado apetitoso. Ideal para menú casero.</p>
+            </button>
+
+            <!-- Fresco Moderno -->
+            <button type="button" data-theme="fresco" class="theme-card text-left p-4 rounded-2xl border-2 border-stone-200 hover:border-emerald-400 bg-white transition flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-600 to-lime-500 shadow-inner"></span>
+              </div>
+              <div class="font-bold text-sm text-stone-900">Fresco Moderno</div>
+              <p class="text-xs text-stone-600">Verde hoja y blanco limpio. Transmite frescura y comida saludable.</p>
+            </button>
+
+            <!-- Elegante Oscuro -->
+            <button type="button" data-theme="oscuro" class="theme-card text-left p-4 rounded-2xl border-2 border-stone-200 hover:border-amber-400 bg-white transition flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-full bg-gradient-to-br from-stone-900 to-amber-600 shadow-inner"></span>
+              </div>
+              <div class="font-bold text-sm text-stone-900">Pizarra Gourmet</div>
+              <p class="text-xs text-stone-600">Fondo pizarra oscuro con letras doradas y blancas de alto contraste.</p>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-stone-100">
+            <h3 class="font-bold text-sm text-stone-900">Tipo de letra</h3>
+            <p class="text-xs text-stone-500 mb-2">Elige cómo se ven los títulos y los platos.</p>
+            <div class="grid grid-cols-3 gap-2" id="fontSelector">
+              <button type="button" data-font="clasica" class="font-card p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-center transition">
+                <div class="text-2xl text-stone-900" style="font-family:Fraunces,serif;font-weight:900">Aa</div>
+                <div class="text-xs font-semibold text-stone-700">Clásica</div>
+              </button>
+              <button type="button" data-font="moderna" class="font-card p-3 rounded-xl border-2 border-stone-200 bg-white text-center transition">
+                <div class="text-2xl text-stone-900" style="font-family:Poppins,sans-serif;font-weight:800">Aa</div>
+                <div class="text-xs font-semibold text-stone-700">Moderna</div>
+              </button>
+              <button type="button" data-font="casera" class="font-card p-3 rounded-xl border-2 border-stone-200 bg-white text-center transition">
+                <div class="text-2xl text-stone-900" style="font-family:Lobster,cursive">Aa</div>
+                <div class="text-xs font-semibold text-stone-700">Casera</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COLUMNA DERECHA: Vista previa en vivo y Botones de envío a WhatsApp (5 cols en desktop) -->
+    <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+
+      <!-- Tarjeta de acciones principales WhatsApp -->
+      <div class="bg-white rounded-2xl p-4 shadow-md border border-stone-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Vista previa lista para enviar
+          </span>
+          <span class="text-[11px] font-medium text-stone-400">HD 1080×1350 px</span>
+        </div>
+
+        <!-- BOTÓN PRINCIPAL 1 CLICK WHATSAPP -->
+        <button id="btnShareWhatsApp" type="button" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-700 hover:to-green-600 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-3 transition cursor-pointer">
+          <!-- Icono SVG WhatsApp -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.475 1.331 4.988L2 22l5.188-1.361a9.927 9.927 0 0 0 4.843 1.26h.004c5.515 0 9.968-4.453 9.968-9.969 0-2.663-1.037-5.167-2.921-7.05A9.903 9.903 0 0 0 12.031 2zm5.814 14.273c-.245.691-1.425 1.321-1.976 1.404-.506.076-1.147.108-1.852-.116-.428-.136-.977-.318-1.681-.622-2.958-1.277-4.89-4.254-5.038-4.451-.147-.197-1.203-1.601-1.203-3.054 0-1.453.762-2.167 1.033-2.463.271-.296.591-.37.788-.37.197 0 .394.002.566.01.182.009.426-.069.666.508.246.591.836 2.044.91 2.192.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.172-.311.385-.444.517-.148.148-.302.308-.13.604.172.296.766 1.263 1.644 2.046 1.13 1.007 2.082 1.32 2.378 1.468.296.148.468.123.641-.074.172-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.724.813 2.02.961.296.148.493.222.566.345.074.123.074.714-.171 1.405z"/>
+          </svg>
+          <span>Compartir Imagen en WhatsApp</span>
+        </button>
+
+        <!-- Botones secundarios útiles -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btnDownloadPng" type="button" class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Descargar PNG</span>
+          </button>
+
+          <button id="btnCopyText" type="button" class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Copiar Texto</span>
+          </button>
+        </div>
+
+        <!-- Enlace rápido a cliente específico -->
+        <div class="pt-2 border-t border-stone-100">
+          <label for="clientPhoneInput" class="block text-[11px] font-bold text-stone-500 mb-1.5">
+            ¿Enviar directo a un cliente por número? (Opcional)
+          </label>
+          <div class="flex gap-2">
+            <div class="flex items-center bg-stone-50 border border-stone-300 rounded-xl px-2.5 text-xs font-bold text-stone-500">
+              +51
+            </div>
+            <input id="clientPhoneInput" type="tel" maxlength="12" placeholder="999 888 777" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="btnDirectClient" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs shrink-0 transition">
+              Abrir Chat
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor responsivo del Canvas HD -->
+      <div class="bg-stone-200/80 p-3 sm:p-4 rounded-3xl border border-stone-300/80 shadow-inner flex justify-center">
+        <div class="w-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl bg-white">
+          <canvas id="menuCanvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <script>
+    /**
+     * MenúAlToque — Aplicación Web de Generación Visual de Menú Diario
+     * Arquitectura 100% cliente con almacenamiento en localStorage y renderizado HD en HTML5 Canvas.
+     */
+
+    const STORAGE_KEY = 'menualtoque_state_v1';
+
+    // Estado inicial con platos peruanos típicos precargados
+    const DEFAULT_STATE = {
+      business: {
+        name: 'Sazón Criolla Doña Rosa',
+        slogan: 'Comida casera recién preparada • ¡Buen provecho!',
+        price: 'S/ 10.00',
+        extraNote: 'Entrada + Segundo + Refresco',
+        phone: '987 654 321',
+        payment: 'Aceptamos Yape y Plin',
+        hours: 'Pedidos desde las 11:30 a.m. • Delivery rápido'
+      },
+      theme: 'criollo',
+      customDate: '',
+      catalog: {
+        entradas: [
+          { id: 'e1', name: 'Papa a la huancaína', selected: true },
+          { id: 'e2', name: 'Causa rellena de pollo', selected: true },
+          { id: 'e3', name: 'Tequeños con guacamole', selected: false },
+          { id: 'e4', name: 'Ensalada fresca de palta', selected: false },
+          { id: 'e5', name: 'Tamalito criollo con sarsa', selected: false }
+        ],
+        segundos: [
+          { id: 's1', name: 'Arroz con pollo y papa a la huancaína', selected: true },
+          { id: 's2', name: 'Ají de gallina con arroz blanco', selected: true },
+          { id: 's3', name: 'Lomo saltado jugoso con papas fritas', selected: true },
+          { id: 's4', name: 'Seco de res con frejoles y arroz', selected: false },
+          { id: 's5', name: 'Tallarines verdes con bistec apanado', selected: false },
+          { id: 's6', name: 'Escabeche de pollo tradicional', selected: false }
+        ],
+        sopas: [
+          { id: 'sp1', name: 'Sopa criolla sustanciosa', selected: true },
+          { id: 'sp2', name: 'Caldo de gallina de corral', selected: false },
+          { id: 'sp3', name: 'Mazamorra morada / Arroz con leche', selected: false }
+        ],
+        refrescos: [
+          { id: 'r1', name: 'Chicha morada helada', selected: true },
+          { id: 'r2', name: 'Refresco de maracuyá natural', selected: true },
+          { id: 'r3', name: 'Limonada fresca', selected: false }
+        ]
+      }
+    };
+
+    const CATEGORY_META = {
+      entradas: { label: 'Entradas', emoji: '🥗', badge: 'Para empezar' },
+      segundos: { label: 'Platos de Fondo', emoji: '🍛', badge: 'El plato fuerte' },
+      sopas: { label: 'Sopas y Extras', emoji: '🍲', badge: 'Calientito / Postre' },
+      refrescos: { label: 'Refrescos del Día', emoji: '🥤', badge: 'Bien heladito' }
+    };
+
+    // Paletas visuales para las 3 plantillas
+    const THEMES = {
+      criollo: {
+        bgTop: '#FFF8EE',
+        bgBottom: '#FDECD6',
+        headerGradStart: '#B91C1C',
+        headerGradEnd: '#D97706',
+        headerText: '#FFFFFF',
+        subHeaderText: '#FEF3C7',
+        cardBg: '#FFFFFF',
+        cardBorder: '#F5D0A9',
+        sectionTitleBg: '#FEF3C7',
+        sectionTitleText: '#9A3412',
+        itemText: '#1C1917',
+        bulletColor: '#DC2626',
+        priceBadgeBg: '#FACC15',
+        priceBadgeBorder: '#FFFFFF',
+        priceText: '#7F1D1D',
+        footerBg: '#7F1D1D',
+        footerText: '#FFFFFF',
+        footerAccent: '#FDE047'
+      },
+      fresco: {
+        bgTop: '#F0FDF4',
+        bgBottom: '#DCFCE7',
+        headerGradStart: '#065F46',
+        headerGradEnd: '#10B981',
+        headerText: '#FFFFFF',
+        subHeaderText: '#D1FAE5',
+        cardBg: '#FFFFFF',
+        cardBorder: '#A7F3D0',
+        sectionTitleBg: '#D1FAE5',
+        sectionTitleText: '#065F46',
+        itemText: '#064E3B',
+        bulletColor: '#059669',
+        priceBadgeBg: '#FBBF24',
+        priceBadgeBorder: '#FFFFFF',
+        priceText: '#064E3B',
+        footerBg: '#064E3B',
+        footerText: '#FFFFFF',
+        footerAccent: '#6EE7B7'
+      },
+      oscuro: {
+        bgTop: '#1C1917',
+        bgBottom: '#0C0A09',
+        headerGradStart: '#292524',
+        headerGradEnd: '#44403C',
+        headerText: '#FBBF24',
+        subHeaderText: '#E7E5E4',
+        cardBg: '#292524',
+        cardBorder: '#57534E',
+        sectionTitleBg: '#44403C',
+        sectionTitleText: '#FCD34D',
+        itemText: '#FAFAF9',
+        bulletColor: '#F59E0B',
+        priceBadgeBg: '#F59E0B',
+        priceBadgeBorder: '#292524',
+        priceText: '#1C1917',
+        footerBg: '#000000',
+        footerText: '#FAFAF9',
+        footerAccent: '#FBBF24'
+      }
+    };
+
+    // Estilos de letra para la tarjeta
+    const FONT_SETS = {
+      clasica: { title: 'Fraunces, Georgia, serif', titleW: 900, titleScale: 1, priceScale: 1, body: 'Inter, sans-serif',
+        load: ['900 40px Fraunces', '500 24px Inter', '600 24px Inter', '700 24px Inter', '800 24px Inter'] },
+      moderna: { title: 'Poppins, sans-serif', titleW: 800, titleScale: 0.9, priceScale: 0.85, body: 'Poppins, sans-serif',
+        load: ['800 40px Poppins', '500 24px Poppins', '600 24px Poppins', '700 24px Poppins'] },
+      casera: { title: 'Lobster, cursive', titleW: 400, titleScale: 1.12, priceScale: 1.05, body: 'Nunito, sans-serif',
+        load: ['400 40px Lobster', '500 24px Nunito', '600 24px Nunito', '700 24px Nunito', '800 24px Nunito'] }
+    };
+    const FONT_KEY = 'menualtoque_font';
+    function currentFont() {
+      try { const f = localStorage.getItem(FONT_KEY); return FONT_SETS[f] ? f : 'clasica'; } catch (e) { return 'clasica'; }
+    }
+    function ensureFonts() {
+      if (!document.fonts || !document.fonts.load) return Promise.resolve();
+      return Promise.all(FONT_SETS[currentFont()].load.map((x) => document.fonts.load(x).catch(() => null)));
+    }
+    function updateFontSelectorUI() {
+      const cur = currentFont();
+      document.querySelectorAll('.font-card').forEach((btn) => {
+        const on = btn.dataset.font === cur;
+        btn.classList.toggle('border-amber-500', on);
+        btn.classList.toggle('bg-amber-50/70', on);
+        btn.classList.toggle('border-stone-200', !on);
+        btn.classList.toggle('bg-white', !on);
+      });
+    }
+
+    let state = loadState();
+
+    // Obtener fecha actual formateada en español de Perú
+    function getFormattedTodayDate() {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('es-PE', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+      const raw = formatter.format(now);
+      return 'Menú de Hoy • ' + raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            business: { ...DEFAULT_STATE.business, ...(parsed.business || {}) },
+            catalog: { ...DEFAULT_STATE.catalog, ...(parsed.catalog || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('No se pudo leer localStorage:', e);
+      }
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      fresh.customDate = getFormattedTodayDate();
+      return fresh;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    // Mostrar notificación elegante sin usar alert()
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-700 text-white'
+        : type === 'info'
+          ? 'bg-stone-900 text-white'
+          : 'bg-emerald-700 text-white';
+
+      el.className = `${colors} px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold text-center transition-all duration-300 transform translate-y-2 opacity-0`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Renderizar listas de platos interactivas
+    function renderCatalogUI() {
+      const container = document.getElementById('categoriesContainer');
+      container.innerHTML = '';
+
+      let totalSelected = 0;
+
+      Object.keys(CATEGORY_META).forEach((catKey) => {
+        const meta = CATEGORY_META[catKey];
+        const items = state.catalog[catKey] || [];
+        const selectedInCat = items.filter(i => i.selected).length;
+        totalSelected += selectedInCat;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-3';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between';
+        header.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-xl">${meta.emoji}</span>
+            <h3 class="font-extrabold text-stone-900 text-sm sm:text-base">${meta.label}</h3>
+          </div>
+          <span class="text-xs font-semibold text-stone-500">${selectedInCat} de ${items.length}</span>
+        `;
+        card.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        items.forEach((dish) => {
+          const row = document.createElement('div');
+          row.className = dish.selected
+            ? 'flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/80 cursor-pointer transition select-none'
+            : 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-stone-200 bg-stone-50/60 hover:bg-stone-100 cursor-pointer transition select-none';
+
+          // Toggle selección al tocar la tarjeta
+          row.addEventListener('click', () => {
+            dish.selected = !dish.selected;
+            saveState();
+            renderCatalogUI();
+            drawMenuCanvas();
+          });
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5 min-w-0';
+          left.innerHTML = `
+            <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${dish.selected ? 'bg-amber-500 text-white' : 'bg-white border border-stone-300'}">
+              ${dish.selected ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </span>
+            <span class="text-sm font-semibold ${dish.selected ? 'text-stone-900' : 'text-stone-600'} truncate">${dish.name}</span>
+          `;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Eliminar plato';
+          delBtn.className = 'p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition shrink-0';
+          delBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.catalog[catKey] = state.catalog[catKey].filter(d => d.id !== dish.id);
+            saveState();
+            renderCatalogUI();
+            drawMenuCanvas();
+            showToast('Plato eliminado de la lista', 'info');
+          });
+
+          row.appendChild(left);
+          row.appendChild(delBtn);
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      document.getElementById('selectedCounter').textContent = `${totalSelected} platos hoy`;
+    }
+
+    // Helper para dibujar rectángulo redondeado en Canvas
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // Ajuste automático de texto multilínea en Canvas
+    function wrapTextLines(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = words[0] || '';
+
+      for (let i = 1; i < words.length; i++) {
+        const word = words[i];
+        const width = ctx.measureText(currentLine + ' ' + word).width;
+        if (width < maxWidth) {
+          currentLine += ' ' + word;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    // Dibuja un icono vectorial decorativo de plato humeante en el encabezado
+    function drawClocheIllustration(ctx, cx, cy, scale, accentColor) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // Vapor suave
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      [-22, 0, 22].forEach((offset, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(offset, -48 - (idx % 2) * 8);
+        ctx.quadraticCurveTo(offset - 8, -64, offset + 4, -78);
+        ctx.stroke();
+      });
+
+      // Campana gastronómica
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(0, 6, 52, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+
+      // Asa superior
+      ctx.beginPath();
+      ctx.arc(0, -48, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bandeja inferior
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(ctx, -64, 10, 128, 12, 6);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /**
+     * Renderiza la tarjeta completa en alta resolución (1080 x 1350) en el Canvas
+     */
+    function drawMenuCanvas() {
+      const canvas = document.getElementById('menuCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;  // 1080
+      const H = canvas.height; // 1350
+      const t = THEMES[state.theme] || THEMES.criollo;
+      const F = FONT_SETS[currentFont()] || FONT_SETS.clasica;
+
+      // 1. Fondo degradado general
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, t.bgTop);
+      bgGrad.addColorStop(1, t.bgBottom);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Patrón sutil de puntos decorativos en el fondo
+      ctx.fillStyle = state.theme === 'oscuro' ? 'rgba(255,255,255,0.03)' : 'rgba(180,83,9,0.04)';
+      for (let gx = 40; gx < W; gx += 60) {
+        for (let gy = 320; gy < H - 180; gy += 60) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Cabecera curva superior
+      const headerHeight = 310;
+      const headGrad = ctx.createLinearGradient(0, 0, W, headerHeight);
+      headGrad.addColorStop(0, t.headerGradStart);
+      headGrad.addColorStop(1, t.headerGradEnd);
+
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(W, 0);
+      ctx.lineTo(W, headerHeight - 45);
+      ctx.quadraticCurveTo(W / 2, headerHeight + 35, 0, headerHeight - 45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ilustración decorativa a la izquierda
+      drawClocheIllustration(ctx, 130, 145, 1.05, t.priceBadgeBg);
+
+      // Etiqueta de fecha en pastilla
+      const dateStr = (state.customDate && state.customDate.trim()) ? state.customDate.trim() : getFormattedTodayDate();
+      ctx.font = '700 26px ' + F.body;
+      const dateWidth = Math.min(ctx.measureText(dateStr).width + 52, 650);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      roundRect(ctx, 225, 42, dateWidth, 48, 24);
+      ctx.fill();
+
+      ctx.fillStyle = t.subHeaderText;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dateStr, 250, 66);
+
+      // Nombre del Restaurante
+      const bizName = (state.business.name || 'Mi Restaurante').trim();
+      ctx.fillStyle = t.headerText;
+      let titleFontSize = Math.round((bizName.length > 36 ? 40 : bizName.length > 24 ? 50 : 60) * F.titleScale);
+      ctx.font = `${F.titleW} ${titleFontSize}px ${F.title}`;
+      const allNameLines = wrapTextLines(ctx, bizName, 575);
+      const nameLines = allNameLines.slice(0, 2);
+      if (allNameLines.length > 2) nameLines[1] = nameLines[1].trimEnd() + '…';
+      let nameY = nameLines.length === 1 ? 148 : 132;
+      nameLines.forEach((line, idx) => {
+        ctx.fillText(line, 225, nameY + idx * (titleFontSize + 6));
+      });
+
+      // Eslogan
+      const slogan = (state.business.slogan || '').trim();
+      if (slogan) {
+        ctx.font = '500 25px ' + F.body;
+        ctx.fillStyle = t.subHeaderText;
+        const sloganY = nameLines.length === 1 ? 205 : 242;
+        let slSize = 25, sl = slogan.slice(0, 80);
+        while (slSize > 19) { ctx.font = '500 ' + slSize + 'px ' + F.body; if (ctx.measureText(sl).width <= 570) break; slSize--; }
+        while (ctx.measureText(sl).width > 570 && sl.length > 4) sl = sl.slice(0, -1);
+        if (sl !== slogan) sl = sl.trimEnd() + '…';
+        ctx.fillText(sl, 225, sloganY);
+      }
+
+      // 3. Insignia flotante de PRECIO a la derecha
+      const priceStr = (state.business.price || 'S/ 10.00').trim();
+      if (priceStr) {
+        ctx.save();
+        ctx.translate(935, 165);
+        ctx.rotate(-0.06);
+
+        // Sombra insignia
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        roundRect(ctx, -112, -72, 224, 152, 32);
+        ctx.fill();
+
+        // Cuerpo insignia
+        ctx.fillStyle = t.priceBadgeBg;
+        ctx.strokeStyle = t.priceBadgeBorder;
+        ctx.lineWidth = 7;
+        roundRect(ctx, -118, -78, 224, 152, 32);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = t.priceText;
+        ctx.textAlign = 'center';
+        ctx.font = '800 22px ' + F.body;
+        ctx.fillText('MENÚ A SOLO', -6, -38);
+
+        const pSize = Math.round((priceStr.length > 8 ? 42 : 52) * F.priceScale);
+        ctx.font = `${F.titleW} ${pSize}px ${F.title}`;
+        ctx.fillText(priceStr, -6, 16);
+
+        ctx.font = '700 18px ' + F.body;
+        ctx.fillText('¡PIDELO YA!', -6, 52);
+        ctx.restore();
+      }
+
+      // 4. Cuerpo del menú: Categorías seleccionadas
+      const activeSections = Object.keys(CATEGORY_META)
+        .map((key) => ({
+          key,
+          meta: CATEGORY_META[key],
+          items: (state.catalog[key] || []).filter((i) => i.selected)
+        }))
+        .filter((sec) => sec.items.length > 0);
+
+      const contentTop = 345;
+      const contentBottom = 1145;
+      const availableHeight = contentBottom - contentTop;
+
+      if (activeSections.length === 0) {
+        // Mensaje amistoso si no hay platos marcados
+        ctx.fillStyle = t.cardBg;
+        ctx.strokeStyle = t.cardBorder;
+        ctx.lineWidth = 3;
+        roundRect(ctx, 70, 460, W - 140, 260, 32);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = t.sectionTitleText;
+        ctx.textAlign = 'center';
+        ctx.font = '800 36px ' + F.body;
+        ctx.fillText('Marca tus platos de hoy en la lista 👈', W / 2, 565);
+        ctx.font = '500 26px ' + F.body;
+        ctx.fillStyle = t.itemText;
+        ctx.fillText('Aquí aparecerá tu tarjeta lista para WhatsApp', W / 2, 620);
+      } else {
+        // Calcular escala vertical dinámica según cantidad total de platos seleccionados
+        const totalDishes = activeSections.reduce((acc, s) => acc + s.items.length, 0);
+        const isCompact = totalDishes > 8 || activeSections.length >= 4;
+        let sectionGap = isCompact ? 18 : 26;
+        let itemLineHeight = isCompact ? 42 : 50;
+        let itemFontSize = isCompact ? 29 : 34;
+        let yOffset = 0;
+        {
+          // Si sobra espacio, se agranda un poco la letra y se reparte mejor el contenido
+          const hdrH = isCompact ? 54 : 62, padB = isCompact ? 16 : 22;
+          const nSec = activeSections.length;
+          const calc = () => activeSections.reduce((a, sc) => a + hdrH + sc.items.length * itemLineHeight + padB, 0) + (nSec - 1) * sectionGap;
+          let spare = availableHeight - calc();
+          if (spare > 40) {
+            const g = Math.min(Math.floor(spare / totalDishes), 16);
+            itemLineHeight += g;
+            itemFontSize += Math.floor(g / 4);
+            spare = availableHeight - calc();
+            if (nSec > 1) sectionGap += Math.min(Math.floor(spare / (nSec - 1)), 22);
+            spare = availableHeight - calc();
+            yOffset = Math.max(0, Math.min(Math.floor(spare / 2), 60));
+          } else if (spare < 0) {
+            // Muchos platos: se compacta más para que no desaparezca ninguna sección
+            sectionGap = 10;
+            const fixedAll = nSec * (hdrH + padB) + (nSec - 1) * sectionGap;
+            itemLineHeight = Math.max(28, Math.floor((availableHeight + 20 - fixedAll) / totalDishes));
+            itemFontSize = Math.min(itemFontSize, Math.max(21, itemLineHeight - 8));
+          }
+        }
+
+        let currentY = contentTop + yOffset;
+
+        activeSections.forEach((sec) => {
+          const cardHeaderH = isCompact ? 54 : 62;
+          const cardPaddingBottom = isCompact ? 16 : 22;
+          const cardHeight = cardHeaderH + sec.items.length * itemLineHeight + cardPaddingBottom;
+
+          // Evitar desbordar sobre el pie
+          if (currentY + cardHeight > contentBottom + 20) return;
+
+          // Tarjeta de sección
+          ctx.fillStyle = t.cardBg;
+          ctx.strokeStyle = t.cardBorder;
+          ctx.lineWidth = 3;
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.10)';
+          ctx.shadowBlur = 20;
+          ctx.shadowOffsetY = 6;
+          roundRect(ctx, 64, currentY, W - 128, cardHeight, 26);
+          ctx.fill();
+          ctx.restore();
+          roundRect(ctx, 64, currentY, W - 128, cardHeight, 26);
+          ctx.stroke();
+
+          // Barra de título de categoría
+          ctx.fillStyle = t.sectionTitleBg;
+          roundRect(ctx, 82, currentY + 12, W - 164, isCompact ? 42 : 48, 16);
+          ctx.fill();
+
+          ctx.fillStyle = t.sectionTitleText;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `800 ${isCompact ? 25 : 28}px ${F.body}`;
+          ctx.fillText(`${sec.meta.emoji}  ${sec.meta.label.toUpperCase()}`, 104, currentY + (isCompact ? 33 : 36));
+
+          // Etiqueta derecha sutil
+          ctx.font = '600 20px ' + F.body;
+          ctx.textAlign = 'right';
+          ctx.globalAlpha = 0.75;
+          ctx.fillText(sec.meta.badge, W - 106, currentY + (isCompact ? 33 : 36));
+          ctx.globalAlpha = 1;
+
+          // Lista de platos de esta categoría
+          let itemY = currentY + cardHeaderH + (isCompact ? 22 : 28);
+          sec.items.forEach((dish) => {
+            // Viñeta circular
+            ctx.fillStyle = t.bulletColor;
+            ctx.beginPath();
+            ctx.arc(112, itemY, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nombre del plato
+            ctx.fillStyle = t.itemText;
+            ctx.textAlign = 'left';
+            ctx.font = `700 ${itemFontSize}px ${F.body}`;
+
+            // Recortar si es extremadamente largo para mantener nitidez
+            let dishLabel = dish.name;
+            while (ctx.measureText(dishLabel).width > W - 230 && dishLabel.length > 10) {
+              dishLabel = dishLabel.slice(0, -1);
+            }
+            if (dishLabel !== dish.name) dishLabel += '…';
+
+            ctx.fillText(dishLabel, 136, itemY);
+            itemY += itemLineHeight;
+          });
+
+          currentY += cardHeight + sectionGap;
+        });
+      }
+
+      // 5. Pie de tarjeta con datos de contacto, Yape/Plin y horario
+      const footerY = 1168;
+      ctx.fillStyle = t.footerBg;
+      roundRect(ctx, 48, footerY, W - 96, 146, 28);
+      ctx.fill();
+
+      // Fila superior del pie: Teléfono WhatsApp + Pago
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      const phoneTxt = (state.business.phone || '').trim();
+      const payTxt = (state.business.payment || '').trim();
+      const extraNoteTxt = (state.business.extraNote || '').trim();
+      const hoursTxt = (state.business.hours || '').trim();
+
+      if (phoneTxt) {
+        ctx.fillStyle = t.footerAccent;
+        ctx.font = '800 32px ' + F.body;
+        ctx.fillText(`📲 Pedidos: ${phoneTxt}`, 82, footerY + 46);
+      } else if (extraNoteTxt) {
+        ctx.fillStyle = t.footerAccent;
+        ctx.font = '800 30px ' + F.body;
+        ctx.fillText(`🍽️ ${extraNoteTxt}`, 82, footerY + 46);
+      }
+
+      if (payTxt) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = t.footerText;
+        ctx.font = '700 25px ' + F.body;
+        ctx.fillText(`💜 ${payTxt}`, W - 82, footerY + 46);
+      }
+
+      // Línea divisoria sutil
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(82, footerY + 82);
+      ctx.lineTo(W - 82, footerY + 82);
+      ctx.stroke();
+
+      // Fila inferior del pie: Incluye / Horario
+      ctx.textAlign = 'left';
+      ctx.fillStyle = t.footerText;
+      ctx.font = '500 23px ' + F.body;
+      const bottomLine = [extraNoteTxt, hoursTxt].filter(Boolean).join('  •  ');
+      let blSize = 23, bl = bottomLine;
+      const blMax = W - 164;
+      while (blSize > 18) { ctx.font = '500 ' + blSize + 'px ' + F.body; if (ctx.measureText(bl).width <= blMax) break; blSize--; }
+      while (ctx.measureText(bl).width > blMax && bl.length > 6) bl = bl.slice(0, -1);
+      if (bl !== bottomLine) bl = bl.trimEnd() + '…';
+      ctx.fillText(bl, 82, footerY + 114);
+    }
+
+    // Generar versión en texto estructurado para WhatsApp (respaldo o acompañamiento)
+    function buildWhatsAppText() {
+      const lines = [];
+      const bizName = (state.business.name || 'Menú del Día').trim();
+      const dateStr = (state.customDate || getFormattedTodayDate()).trim();
+
+      lines.push(`🍽️ *${bizName.toUpperCase()}*`);
+      lines.push(`📅 _${dateStr}_`);
+      if (state.business.price) {
+        lines.push(`💰 *Precio del menú:* ${state.business.price} (${state.business.extraNote || 'Completo'})`);
+      }
+      lines.push('');
+
+      Object.keys(CATEGORY_META).forEach((key) => {
+        const meta = CATEGORY_META[key];
+        const selected = (state.catalog[key] || []).filter((i) => i.selected);
+        if (selected.length > 0) {
+          lines.push(`${meta.emoji} *${meta.label.toUpperCase()}:*`);
+          selected.forEach((d) => lines.push(`  • ${d.name}`));
+          lines.push('');
+        }
+      });
+
+      if (state.business.phone) lines.push(`📲 *Pedidos al WhatsApp:* ${state.business.phone}`);
+      if (state.business.payment) lines.push(`💜 ${state.business.payment}`);
+      if (state.business.hours) lines.push(`🕒 ${state.business.hours}`);
+
+      return lines.join('\n').trim();
+    }
+
+    // Convertir Canvas a Blob PNG
+    function getCanvasBlob() {
+      return new Promise((resolve) => {
+        const canvas = document.getElementById('menuCanvas');
+        canvas.toBlob((blob) => resolve(blob), 'image/png', 1.0);
+      });
+    }
+
+    // Descargar imagen PNG localmente
+    async function downloadMenuImage() {
+      const canvas = document.getElementById('menuCanvas');
+      const link = document.createElement('a');
+      const safeName = (state.business.name || 'menu-del-dia')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
+      link.download = `${safeName}-hoy.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Compartir imagen directo en WhatsApp (Web Share API en móvil + respaldo inteligente en PC)
+    async function shareImageToWhatsApp() {
+      try {
+        const blob = await getCanvasBlob();
+        if (!blob) {
+          showToast('No se pudo generar la imagen', 'error');
+          return;
+        }
+
+        const file = new File([blob], 'menu-del-dia.png', { type: 'image/png' });
+        const shareText = `${state.business.name || 'Menú de Hoy'} 🍽️ (${state.business.price || ''})`;
+
+        // 1. Intentar compartir archivo directo (Android / iOS / navegadores compatibles)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: state.business.name || 'Menú del Día',
+            text: shareText
+          });
+          showToast('¡Listo! Elige WhatsApp y tu cliente');
+          return;
+        }
+
+        // 2. Respaldo en PC / Escritorio: descargar imagen + abrir WhatsApp Web
+        await downloadMenuImage();
+        showToast('Imagen descargada. Abriendo WhatsApp para que la adjuntes...', 'info');
+
+        const rawPhone = (document.getElementById('clientPhoneInput').value || '').replace(/\D/g, '');
+        const encodedText = encodeURIComponent(shareText);
+        const waUrl = rawPhone
+          ? `https://wa.me/51${rawPhone}?text=${encodedText}`
+          : `https://api.whatsapp.com/send?text=${encodedText}`;
+
+        setTimeout(() => {
+          window.open(waUrl, '_blank', 'noopener');
+        }, 650);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          await downloadMenuImage();
+          showToast('Imagen guardada en tu dispositivo lista para enviar', 'info');
+        }
+      }
+    }
+
+    // Copiar texto formateado al portapapeles
+    function copyMenuText() {
+      const text = buildWhatsAppText();
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Texto del menú copiado para WhatsApp!');
+      } catch (e) {
+        showToast('No se pudo copiar el texto', 'error');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // Sincronizar inputs del formulario con el estado
+    function bindBusinessInputs() {
+      const map = [
+        ['bizName', 'name'],
+        ['bizSlogan', 'slogan'],
+        ['bizPrice', 'price'],
+        ['bizExtraNote', 'extraNote'],
+        ['bizPhone', 'phone'],
+        ['bizPayment', 'payment'],
+        ['bizHours', 'hours']
+      ];
+
+      map.forEach(([elId, prop]) => {
+        const el = document.getElementById(elId);
+        el.value = state.business[prop] || '';
+        el.addEventListener('input', () => {
+          state.business[prop] = el.value;
+          saveState();
+          drawMenuCanvas();
+        });
+      });
+
+      const dateInput = document.getElementById('customDateText');
+      dateInput.value = state.customDate || getFormattedTodayDate();
+      dateInput.addEventListener('input', () => {
+        state.customDate = dateInput.value;
+        saveState();
+        drawMenuCanvas();
+      });
+
+      document.getElementById('btnTodayDate').addEventListener('click', () => {
+        const today = getFormattedTodayDate();
+        state.customDate = today;
+        dateInput.value = today;
+        saveState();
+        drawMenuCanvas();
+        showToast('Fecha actualizada a hoy');
+      });
+    }
+
+    // Actualizar estilos visuales de selección de tema
+    function updateThemeSelectorUI() {
+      document.querySelectorAll('.theme-card').forEach((btn) => {
+        const isCurrent = btn.dataset.theme === state.theme;
+        if (isCurrent) {
+          btn.classList.remove('border-stone-200', 'bg-white');
+          btn.classList.add('border-amber-500', 'bg-amber-50/70');
+        } else {
+          btn.classList.remove('border-amber-500', 'bg-amber-50/70');
+          btn.classList.add('border-stone-200', 'bg-white');
+        }
+      });
+    }
+
+    // Inicialización general
+    document.addEventListener('DOMContentLoaded', () => {
+      bindBusinessInputs();
+      renderCatalogUI();
+      updateThemeSelectorUI();
+      updateFontSelectorUI();
+      ensureFonts().then(() => drawMenuCanvas());
+      document.querySelectorAll('.font-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          try { localStorage.setItem(FONT_KEY, btn.dataset.font); } catch (e) {}
+          updateFontSelectorUI();
+          drawMenuCanvas();
+          ensureFonts().then(() => drawMenuCanvas());
+        });
+      });
+
+      // Esperar carga de fuentes antes del primer renderizado nítido
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => drawMenuCanvas());
+      } else {
+        drawMenuCanvas();
+      }
+
+      // Navegación por pestañas
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('bg-amber-500', 'text-white', 'shadow-sm');
+            b.classList.add('text-stone-600', 'hover:bg-stone-100');
+          });
+          btn.classList.add('bg-amber-500', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-stone-600', 'hover:bg-stone-100');
+
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          document.getElementById(`tab-${target}`).classList.remove('hidden');
+        });
+      });
+
+      // Agregar plato nuevo
+      document.getElementById('addDishForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('newDishCategory').value;
+        const nameInput = document.getElementById('newDishName');
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        state.catalog[cat].unshift({
+          id: 'dish_' + Date.now(),
+          name,
+          selected: true
+        });
+        nameInput.value = '';
+        saveState();
+        renderCatalogUI();
+        drawMenuCanvas();
+        showToast(`"${name}" agregado y marcado para hoy`);
+      });
+
+      // Limpiar selección del día
+      document.getElementById('btnClearSelection').addEventListener('click', () => {
+        Object.keys(state.catalog).forEach((k) => {
+          state.catalog[k].forEach((d) => { d.selected = false; });
+        });
+        saveState();
+        renderCatalogUI();
+        drawMenuCanvas();
+        showToast('Se desmarcaron todos los platos', 'info');
+      });
+
+      // Cambiar tema visual
+      document.querySelectorAll('.theme-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          saveState();
+          updateThemeSelectorUI();
+          drawMenuCanvas();
+        });
+      });
+
+      // Botones de acción WhatsApp / Descarga / Texto
+      document.getElementById('btnShareWhatsApp').addEventListener('click', shareImageToWhatsApp);
+      document.getElementById('btnDownloadPng').addEventListener('click', async () => {
+        await downloadMenuImage();
+        showToast('Imagen PNG descargada');
+      });
+      document.getElementById('btnCopyText').addEventListener('click', copyMenuText);
+
+      // Abrir chat directo con número de cliente
+      document.getElementById('btnDirectClient').addEventListener('click', () => {
+        const rawPhone = (document.getElementById('clientPhoneInput').value || '').replace(/\D/g, '');
+        if (rawPhone.length < 9) {
+          showToast('Ingresa un número de celular válido de 9 dígitos', 'error');
+          return;
+        }
+        const msg = encodeURIComponent(`¡Hola! Te envío el menú de hoy de *${state.business.name}* 🍽️`);
+        window.open(`https://wa.me/51${rawPhone}?text=${msg}`, '_blank', 'noopener');
+      });
+
+      // Restaurar ejemplos iniciales
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadState();
+        bindBusinessInputs();
+        renderCatalogUI();
+        updateThemeSelectorUI();
+        drawMenuCanvas();
+        showToast('Ejemplos iniciales restaurados', 'info');
+      });
+    });
+  </script>
+<script>
+var WHATSAPP='';
+if(WHATSAPP){var wa=document.getElementById('lwa');wa.href='https://wa.me/'+WHATSAPP;wa.hidden=false}
+function ls(k,x){try{if(x===undefined)return localStorage.getItem(k);if(x===null)localStorage.removeItem(k);else localStorage.setItem(k,x)}catch(e){}return null}
+var DEV=ls('chiqui_dev');
+if(!DEV){DEV=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();ls('chiqui_dev',DEV)}
+var LK=document.getElementById('lock');
+function lock(show,msg){LK.hidden=!show;document.getElementById('lmsg').textContent=msg||''}
+function check(code,cb){fetch('/api/activar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,device:DEV})}).then(function(r){if(r.status>=500)throw 0;return r.json()}).then(cb).catch(function(){cb(null)})}
+var saved=ls('chiqui_code');
+if(saved){lock(false);check(saved,function(j){if(j&&!j.ok){ls('chiqui_code',null);lock(true,j.msg)}})}else{lock(true)}
+document.getElementById('lgo').onclick=function(){var c=document.getElementById('lcode').value;lock(true,'Verificando...');check(c,function(j){if(!j)return lock(true,'Sin conexión. Conéctate a internet para activar.');if(j.ok){ls('chiqui_code',c);lock(false)}else{lock(true,j.msg)}})};
+var dp;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('inst').hidden=false});
+document.getElementById('inst').onclick=function(){if(dp){dp.prompt();dp=null;this.hidden=true}};
+window.addEventListener('appinstalled',function(){document.getElementById('inst').hidden=true});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')});
+</script>
+</body>
+</html>

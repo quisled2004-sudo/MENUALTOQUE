@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel ChiquiApp</title>
+<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:12px;background:#f4f6f8;color:#14202b}input,button{font:inherit;padding:9px;margin:3px 0;border-radius:8px;border:1px solid #bbb}button{background:#0b7a4b;color:#fff;border:0}.r{background:#fff;border-radius:10px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px}.r button{padding:6px 9px;font-size:13px}.x{background:#b3261e}</style></head><body>
+<h2>Panel ChiquiApp</h2>
+<input id="k" type="password" placeholder="Clave de administrador" style="width:100%">
+<input id="nota" placeholder="Nombre del cliente" style="width:100%">
+<button onclick="crear()">Crear código</button> <button onclick="ver()">Ver todos</button>
+<div id="o"></div>
+<script>
+function e(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function api(b){b.key=document.getElementById('k').value;return fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function msg(t){document.getElementById('o').innerHTML=t}
+function crear(){api({action:'crear',note:document.getElementById('nota').value}).then(function(j){msg(j.ok?'<div class="r"><b style="font-size:22px">'+j.codes[0]+'</b></div>Envíaselo a tu cliente por WhatsApp.':e(j.msg))}).catch(function(){msg('Error de conexión')})}
+function ver(){api({action:'ver'}).then(function(j){if(!j.ok)return msg(e(j.msg));msg(j.list.map(function(x){return '<div class="r"><span><b>'+e(x.code)+'</b><br>'+e(x.note)+' · '+x.n+' celular(es)</span><span><button onclick="acc(\'liberar\',\''+e(x.code)+'\')">Liberar</button> <button class="x" onclick="acc(\'anular\',\''+e(x.code)+'\')">Anular</button></span></div>'}).join('')||'Aún no hay códigos')}).catch(function(){msg('Error de conexión')})}
+function acc(a,c){if(a=='anular'&&!confirm('¿Anular '+c+'?'))return;api({action:a,code:c}).then(function(j){alert(j.msg);ver()})}
+</script></body></html>
