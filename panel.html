@@ -7,7 +7,7 @@
 <div id="o"></div>
 <script>
 function e(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
-function api(b){b.key=document.getElementById('k').value;return fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function api(b){b.key=document.getElementById('k').value.trim();return fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return {ok:false,msg:'El servidor respondió '+r.status+'. Revisa que la carpeta api esté subida a Vercel.'}}})})}
 function msg(t){document.getElementById('o').innerHTML=t}
 function crear(){api({action:'crear',note:document.getElementById('nota').value}).then(function(j){msg(j.ok?'<div class="r"><b style="font-size:22px">'+j.codes[0]+'</b></div>Envíaselo a tu cliente por WhatsApp.':e(j.msg))}).catch(function(){msg('Error de conexión')})}
 function ver(){api({action:'ver'}).then(function(j){if(!j.ok)return msg(e(j.msg));msg(j.list.map(function(x){return '<div class="r"><span><b>'+e(x.code)+'</b><br>'+e(x.note)+' · '+x.n+' celular(es)</span><span><button onclick="acc(\'liberar\',\''+e(x.code)+'\')">Liberar</button> <button class="x" onclick="acc(\'anular\',\''+e(x.code)+'\')">Anular</button></span></div>'}).join('')||'Aún no hay códigos')}).catch(function(){msg('Error de conexión')})}

@@ -1,33 +1,31 @@
-const cmd = require('./_redis');
+const db = require('./_db');
 const crypto = require('crypto');
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(405).end();
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, msg: 'Método no permitido' });
   try {
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    if (!process.env.ADMIN_KEY || b.key !== process.env.ADMIN_KEY) return res.status(401).json({ ok: false, msg: 'Clave incorrecta' });
+    const envKey = String(process.env.ADMIN_KEY || '').trim();
+    if (!envKey) return res.status(500).json({ ok: false, msg: 'Falta ADMIN_KEY en Vercel (Settings > Environment Variables). Agrégala y vuelve a desplegar.' });
+    if (String(b.key || '').trim() !== envKey) return res.status(401).json({ ok: false, msg: 'Clave incorrecta' });
     const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const sql = await db();
     if (b.action === 'crear') {
       let c = '';
       for (let j = 0; j < 8; j++) c += A[crypto.randomInt(A.length)];
-      await cmd(['SET', 'code:' + c, String(b.note || '').slice(0, 60) || '-']);
+      const note = String(b.note || '').slice(0, 60) || '-';
+      await sql`INSERT INTO codes (code, note) VALUES (${c}, ${note})`;
       return res.json({ ok: true, codes: [c.slice(0, 4) + '-' + c.slice(4)] });
     }
-    if (b.action === 'liberar') { await cmd(['DEL', 'dev:' + code]); return res.json({ ok: true, msg: 'Celulares liberados' }); }
-    if (b.action === 'anular') { await cmd(['DEL', 'code:' + code]); await cmd(['DEL', 'dev:' + code]); return res.json({ ok: true, msg: 'Código anulado' }); }
+    if (b.action === 'liberar') { await sql`DELETE FROM devices WHERE code = ${code}`; return res.json({ ok: true, msg: 'Celulares liberados' }); }
+    if (b.action === 'anular') { await sql`DELETE FROM codes WHERE code = ${code}`; return res.json({ ok: true, msg: 'Código anulado' }); }
     if (b.action === 'ver') {
-      const keys = await cmd(['KEYS', 'code:*']);
-      const list = [];
-      for (const k of keys) {
-        const c = k.slice(5);
-        const note = await cmd(['GET', k]);
-        const n = await cmd(['SCARD', 'dev:' + c]);
-        list.push({ code: c.slice(0, 4) + '-' + c.slice(4), note: note, n: n });
-      }
+      const rows = await sql`SELECT c.code, c.note, (SELECT count(*) FROM devices d WHERE d.code = c.code) AS n FROM codes c ORDER BY c.created_at DESC`;
+      const list = rows.map((r) => ({ code: r.code.slice(0, 4) + '-' + r.code.slice(4), note: r.note, n: Number(r.n) }));
       return res.json({ ok: true, list: list });
     }
     return res.json({ ok: false, msg: 'Acción desconocida' });
   } catch (e) {
-    return res.status(500).json({ ok: false, msg: 'Error del servidor' });
+    return res.status(500).json({ ok: false, msg: 'Error del servidor: ' + (e && e.message ? e.message : e) });
   }
 };
